@@ -1,0 +1,181 @@
+/* Elsewhere travel journal: custom page stylesheet */
+:root {
+    --ink: #1e2d2a;
+    --muted: #697570;
+    --coral: #db765d;
+    --sage-wash: #eef2e9;
+    --sand-wash: #f1e8dc;
+    --journal-serif: Georgia, "Times New Roman", serif;
+    --journal-sans: "Trebuchet MS", Arial, sans-serif;
+}
+
+/* Base typography and the custom background color */
+body {
+    color: var(--ink);
+    background: linear-gradient(180deg, #fbfaf5 0%, var(--sage-wash) 65%, #fbfaf5 100%);
+    font-family: var(--journal-sans);
+}
+
+/* Navigation is a positioned content block */
+.site-nav {
+    position: relative;
+    z-index: 5;
+    color: var(--ink);
+    font-family: var(--journal-sans);
+}
+
+.brand,
+.hero h1,
+.intro h2,
+.ritual h2,
+.stories h2,
+.postcard-heading h2,
+.film-heading h2,
+.subscribe h2 {
+    color: var(--ink);
+    font-family: var(--journal-serif);
+}
+
+/* Hero and archive blocks receive a consistent editorial accent */
+.hero-copy,
+.intro-inner,
+.postcard-heading,
+.film-inner,
+.ritual-inner {
+    position: relative;
+}
+
+.kicker,
+.anchor-link,
+.video-credit a,
+.postcard figcaption span:last-child {
+    color: var(--coral);
+}
+
+.intro,
+.postcards,
+.ritual,
+.film,
+.subscribe {
+    position: relative;
+    isolation: isolate;
+}
+
+.ritual {
+    background: linear-gradient(135deg, #e6eee4, var(--sage-wash));
+}
+
+.film {
+    background: linear-gradient(135deg, var(--sand-wash), #f7f0e7);
+}
+
+/* Live Tableau block: the iframe stays interactive instead of becoming an image */
+.tableau-section {
+    padding: 92px 28px;
+    background: #e9f0ed;
+}
+
+.tableau-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.tableau-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 30px;
+    margin-bottom: 28px;
+}
+
+.tableau-heading h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--journal-serif);
+    font-size: clamp(2.3rem, 4vw, 4rem);
+    font-weight: normal;
+    letter-spacing: -.06em;
+    line-height: .95;
+}
+
+.tableau-heading p {
+    max-width: 320px;
+    margin: 0;
+    color: var(--muted);
+    font-size: .88rem;
+    line-height: 1.6;
+}
+
+.tableau-frame {
+    position: relative;
+    overflow: hidden;
+    min-height: 680px;
+    background: white;
+    box-shadow: 0 18px 35px rgba(30, 45, 42, .16);
+}
+
+.tableau-frame iframe {
+    display: block;
+    width: 100%;
+    height: 680px;
+    border: 0;
+}
+
+.tableau-credit {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: .72rem;
+    line-height: 1.6;
+}
+
+.tableau-credit a {
+    color: var(--coral);
+}
+
+/* Three content divs and the photo blocks share a subtle travel-card lift */
+.story,
+.postcard-image,
+.video-frame {
+    border-radius: 2px;
+    box-shadow: 0 14px 30px rgba(30, 45, 42, .1);
+}
+
+.story-content,
+.photo-note,
+.video-credit {
+    font-family: var(--journal-sans);
+}
+
+@media (max-width: 780px) {
+    .site-nav,
+    .hero-copy,
+    .intro-inner,
+    .ritual-inner,
+    .film-inner,
+    footer {
+        width: 100%;
+    }
+
+    .story,
+    .postcard-image,
+    .video-frame,
+    .tableau-frame {
+        box-shadow: 0 8px 20px rgba(30, 45, 42, .12);
+    }
+
+    .tableau-heading {
+        display: block;
+    }
+
+    .tableau-heading p {
+        margin-top: 20px;
+    }
+
+    .tableau-frame {
+        min-height: 560px;
+    }
+
+    .tableau-frame iframe {
+        height: 560px;
+    }
+}

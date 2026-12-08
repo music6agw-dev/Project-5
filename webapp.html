@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#083b66">
+    <title>Surf 2048 | Ride the Wave</title>
+    <style>
+        :root { --navy:#083b66; --deep:#062c4d; --blue:#25a9d6; --foam:#f7fbf6; --sand:#ffd47c; --board:rgba(4,42,73,.86); --cell:rgba(255,255,255,.16); --shadow:0 22px 55px rgba(2,29,52,.3); }
+        * { box-sizing:border-box; }
+        body { margin:0; min-height:100vh; color:var(--foam); font-family:"Trebuchet MS",system-ui,sans-serif; background:var(--navy); background-image:radial-gradient(circle at 12% 15%,rgba(255,255,255,.13) 0 2px,transparent 3px),radial-gradient(circle at 88% 28%,rgba(255,255,255,.1) 0 1px,transparent 2px),linear-gradient(155deg,#075982 0%,#0a7fa1 48%,#f5b85f 48.2%,#e98e52 100%); background-size:120px 120px,160px 160px,auto; }
+        body::before { content:""; position:fixed; inset:0 0 auto; height:45vh; pointer-events:none; opacity:.28; background:repeating-radial-gradient(ellipse at 50% 0,transparent 0 18px,rgba(255,255,255,.15) 19px 21px,transparent 22px 38px); mask-image:linear-gradient(to bottom,#000,transparent); }
+        .page { position:relative; max-width:720px; margin:0 auto; padding:42px 18px 56px; }
+        header { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+        .eyebrow { margin:0 0 5px; color:var(--sand); font-size:.78rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+        h1 { margin:0; font-size:clamp(2.5rem,9vw,4.8rem); line-height:.84; letter-spacing:-.07em; text-transform:uppercase; text-shadow:4px 5px 0 rgba(6,44,77,.25); }
+        .tagline { margin:14px 0 0; max-width:360px; color:rgba(255,255,255,.85); font-weight:600; }
+        .stats { display:flex; gap:8px; }
+        .stat { min-width:83px; padding:10px 12px 8px; text-align:center; border:1px solid rgba(255,255,255,.28); border-radius:12px; background:rgba(4,42,73,.58); box-shadow:0 7px 18px rgba(0,0,0,.12); }
+        .stat-label { display:block; color:var(--sand); font-size:.68rem; font-weight:800; letter-spacing:.12em; }
+        .stat-value { display:block; margin-top:2px; font-size:1.42rem; font-weight:900; }
+        .game-shell { position:relative; padding:18px; border:1px solid rgba(255,255,255,.4); border-radius:25px; background:var(--board); box-shadow:var(--shadow); backdrop-filter:blur(8px); }
+        .game-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:15px; }
+        .message { margin:0; font-size:.95rem; font-weight:700; }
+        button { border:0; color:var(--deep); cursor:pointer; font:inherit; font-weight:900; }
+        .new-game { padding:11px 15px; border-radius:999px; background:var(--sand); box-shadow:0 4px 0 #cf8d42; transition:transform .15s,box-shadow .15s; }
+        .new-game:hover,.new-game:focus-visible { transform:translateY(-2px); box-shadow:0 6px 0 #cf8d42; }
+        .new-game:active { transform:translateY(2px); box-shadow:0 2px 0 #cf8d42; }
+        .board { position:relative; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; aspect-ratio:1; padding:10px; border-radius:18px; background:rgba(1,24,44,.55); touch-action:none; }
+        .cell { display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--cell); }
+        .tile { display:flex; align-items:center; justify-content:center; width:100%; height:100%; border-radius:12px; color:var(--deep); font-size:clamp(1.45rem,7vw,3rem); font-weight:900; box-shadow:inset 0 -5px rgba(0,0,0,.1),0 5px 10px rgba(0,0,0,.12); animation:pop .18s ease-out; }
+        .tile span { display:block; filter:drop-shadow(0 2px 0 rgba(255,255,255,.28)); }
+        .tile[data-value="2"] { background:#d9f4ef; } .tile[data-value="4"] { background:#b8e8e5; } .tile[data-value="8"] { background:#71d5db; } .tile[data-value="16"] { background:#55bfe0; } .tile[data-value="32"] { background:#ffbf69; } .tile[data-value="64"] { background:#ff936b; } .tile[data-value="128"] { background:#f77961;color:white;font-size:clamp(1.2rem,6vw,2.6rem); } .tile[data-value="256"] { background:#d95668;color:white;font-size:clamp(1.2rem,6vw,2.6rem); } .tile[data-value="512"],.tile[data-value="1024"],.tile[data-value="2048"] { background:#ffd45f;font-size:clamp(1.1rem,5vw,2.3rem); } .tile[data-value="2048"] { background:linear-gradient(135deg,#fff1a8,#f5a93a); animation:glow 1s infinite alternate; }
+        .controls { display:flex; justify-content:center; margin:18px 0 2px; }
+        .d-pad { display:grid; grid-template-columns:repeat(3,48px); grid-template-rows:repeat(2,40px); gap:5px; }
+        .d-pad button { border-radius:9px; color:white; background:rgba(255,255,255,.16); font-size:1.25rem; } .d-pad button:hover,.d-pad button:focus-visible { background:var(--blue); }
+        .up { grid-column:2; } .left { grid-column:1;grid-row:2; } .down { grid-column:2;grid-row:2; } .right { grid-column:3;grid-row:2; }
+        .help { margin:18px 0 0; color:rgba(255,255,255,.75); font-size:.83rem; line-height:1.5; text-align:center; }
+        .overlay { position:absolute; inset:10px; display:none; align-items:center; justify-content:center; border-radius:14px; background:rgba(6,44,77,.83); text-align:center; } .overlay.show { display:flex; } .overlay-card { padding:20px; } .overlay h2 { margin:0 0 8px; color:var(--sand); font-size:2rem; } .overlay p { margin:0 0 15px; }
+        @keyframes pop { from { transform:scale(.55); opacity:.4; } to { transform:scale(1); opacity:1; } } @keyframes glow { from { box-shadow:0 0 10px #ffd45f; } to { box-shadow:0 0 28px #fff1a8; } }
+        @media (max-width:540px) { .page { padding-top:25px; } header { display:block; } .stats { margin-top:20px; } .stat { flex:1; } .game-shell { padding:12px; } }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header><div><p class="eyebrow">A tiny beach break</p><h1>Surf 2048</h1><p class="tagline">Catch matching waves and paddle your way to the perfect ride.</p></div><div class="stats" aria-label="Game scores"><div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">0</span></div><div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="best">0</span></div></div></header>
+        <section class="game-shell" aria-label="Surf 2048 game">
+            <div class="game-bar"><p class="message" id="message">Make some waves!</p><button class="new-game" id="new-game" type="button">New ride</button></div>
+            <div class="board" id="board" aria-label="4 by 4 game board"></div>
+            <div class="controls" aria-label="Touch controls"><div class="d-pad"><button class="up" data-direction="up" aria-label="Move up">↑</button><button class="left" data-direction="left" aria-label="Move left">←</button><button class="down" data-direction="down" aria-label="Move down">↓</button><button class="right" data-direction="right" aria-label="Move right">→</button></div></div>
+            <p class="help">Use your arrow keys, WASD, buttons, or swipe the board. Every merge makes a bigger wave.</p>
+            <div class="overlay" id="overlay"><div class="overlay-card"><h2 id="overlay-title">Wave complete!</h2><p id="overlay-copy"></p><button class="new-game" id="overlay-button" type="button">Ride again</button></div></div>
+        </section>
+    </main>
+    <script>
+        (() => {
+            const size=4, waves={2:'🌊',4:'🐚',8:'🏄',16:'🌴',32:'☀️',64:'🐬',128:'🏝️',256:'🌅',512:'🦀',1024:'🚤',2048:'🏆'};
+            const boardEl=document.getElementById('board'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),messageEl=document.getElementById('message'),overlay=document.getElementById('overlay'),overlayTitle=document.getElementById('overlay-title'),overlayCopy=document.getElementById('overlay-copy');
+            let board=[],score=0,best=Number(localStorage.getItem('surf2048-best')||0),won=false,touchStart=null;
+            const emptyBoard=()=>Array.from({length:size},()=>Array(size).fill(0));
+            const emptyCells=()=>board.flatMap((row,r)=>row.map((value,c)=>value?null:[r,c])).filter(Boolean);
+            const addTile=()=>{const cells=emptyCells();if(!cells.length)return;const [r,c]=cells[Math.floor(Math.random()*cells.length)];board[r][c]=Math.random()<.9?2:4;};
+            const render=()=>{boardEl.querySelectorAll('.cell').forEach(cell=>cell.remove());board.forEach(row=>row.forEach(value=>{const cell=document.createElement('div');cell.className='cell';if(value){const tile=document.createElement('div');tile.className='tile';tile.dataset.value=value;tile.innerHTML=`<span>${waves[value]||value}</span>`;tile.setAttribute('aria-label',`${value} wave`);cell.appendChild(tile);}boardEl.appendChild(cell);}));scoreEl.textContent=score;bestEl.textContent=best;};
+            const startGame=()=>{board=emptyBoard();score=0;won=false;overlay.classList.remove('show');messageEl.textContent='Make some waves!';addTile();addTile();render();};
+            const slide=line=>{const filtered=line.filter(Boolean),result=[];for(let i=0;i<filtered.length;i++){if(filtered[i]===filtered[i+1]){const merged=filtered[i]*2;result.push(merged);score+=merged;i++;}else result.push(filtered[i]);}while(result.length<size)result.push(0);return result;};
+            const move=direction=>{const before=JSON.stringify(board);if(direction==='left')board=board.map(row=>slide(row));if(direction==='right')board=board.map(row=>slide([...row].reverse()).reverse());if(direction==='up'||direction==='down'){for(let c=0;c<size;c++){let line=board.map(row=>row[c]);if(direction==='down')line.reverse();line=slide(line);if(direction==='down')line.reverse();line.forEach((value,r)=>board[r][c]=value);}}if(JSON.stringify(board)===before)return;if(score>best){best=score;localStorage.setItem('surf2048-best',best);}addTile();render();if(board.flat().includes(2048)&&!won){won=true;showOverlay('You found the perfect wave!','That is a 2048 barrel. Keep surfing or start a fresh ride.');}else if(!emptyCells().length&&!canMove())showOverlay('The tide is out!',`Final score: ${score}.`);};
+            const canMove=()=>board.some((row,r)=>row.some((value,c)=>value&&((board[r+1]&&board[r+1][c]===value)||row[c+1]===value)));
+            const showOverlay=(title,copy)=>{overlayTitle.textContent=title;overlayCopy.textContent=copy;overlay.classList.add('show');};
+            document.addEventListener('keydown',event=>{const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'left',d:'right',w:'up',s:'down'};if(keys[event.key]){event.preventDefault();move(keys[event.key]);}});
+            document.querySelectorAll('[data-direction]').forEach(button=>button.addEventListener('click',()=>move(button.dataset.direction)));document.querySelectorAll('.new-game').forEach(button=>button.addEventListener('click',startGame));
+            boardEl.addEventListener('touchstart',event=>{const touch=event.changedTouches[0];touchStart=[touch.clientX,touch.clientY];},{passive:true});boardEl.addEventListener('touchend',event=>{if(!touchStart)return;const touch=event.changedTouches[0],dx=touch.clientX-touchStart[0],dy=touch.clientY-touchStart[1];touchStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));},{passive:true});
+            bestEl.textContent=best;startGame();
+        })();
+    </script>
+</body>
+</html>
